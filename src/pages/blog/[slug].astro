@@ -196,6 +196,16 @@ const day = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year:
     margin: var(--space-s) 0;
   }
 
+  .prose :global(iframe) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
+    border-radius: var(--space-2xs);
+    margin: var(--space-s) 0;
+  }
+
   .prose :global(ul),
   .prose :global(ol) {
     margin: 0 0 var(--space-s);

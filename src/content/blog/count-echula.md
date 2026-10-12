@@ -42,6 +42,14 @@ The design started from one sentence: *I can see because I'm on the beat.* The m
 
 The audience was contest judges and people scrolling social media, so the brief I gave myself was "understandable in 5 seconds, fun in 30". That rule decided most of the cuts. An echo meter and a manual sonar tap both made it into early builds and both came out: once catching candy fired the sonar on its own, the extra controls only made the game harder to read.
 
+## Designing the UI in Figma
+
+Before the screens existed in Rive, I designed them in Figma as a small UI system: one file with the pieces the title screen, record shelf, pause, results and finale are built from, so every screen speaks the same visual language. The game has to read in 5 seconds, and a shared set of type, color and components keeps the screens from drifting apart as they pile up. Fonts are Creepster for the spooky moments and Fredoka for everything you need to read quickly.
+
+<iframe title="Count Echula UI System in Figma" src="https://embed.figma.com/design/mSqYplKaFceh7oW6zeB3ra/Count-Echula-%E2%80%94-UI-System?node-id=1-56&embed-host=share" loading="lazy" allowfullscreen></iframe>
+
+You can pan and zoom inside the embed. Figma gave me a place to settle layout and style quickly, then the Rive Editor and the code project took over for motion and behavior.
+
 ## Working with a coding agent
 
 Rive's CLI and markup language are newer than any model's training data, so the agent couldn't rely on memory. Most of the work was giving it the right context and limits:
@@ -85,6 +93,8 @@ I shared the test build with friends, and the stats started counting on October 
 <img src="/blog/count-echula/stats.jpg" alt="The play stats dashboard: players, sessions, songs played and finished, plays per song, devices, systems and browsers" loading="lazy" />
 
 It's a small, friendly sample, so I read these numbers as signals, not results. Two of them tell me what to test next. The record shelf hides the best moments, like the Cold Moon freeze and the blackout, so the next build should make the other records easier to find, for example by teasing the next song on the results screen. And the easy song ends in game over about a third of the time (9 of 26 plays), which suggests the first garlic comes too early for someone who is still learning the controls.
+
+I also posted it on Contra for the challenge. It got 15 likes and a few comments in its first week. One of them put the idea better than I did: the song basically decides what you get to see. The feed's 1.4K views are impressions, not players, so I'm not counting them next to the numbers above.
 
 ## What carries over
 
