@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { title, description, date, experiment, ramp, runtimes, controls, credit, embed, cover, stack, links } =
+const { title, description, date, experiment, ramp, runtimes, controls, credit, embed, hero, cover, stack, links } =
   post.data;
 const { Content } = await render(post);
 
@@ -72,6 +72,7 @@ const day = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year:
             )
           }
           {embed && <ProjectEmbed {...embed} />}
+          {hero && <img class="hero" src={hero.src} alt={hero.alt} />}
 
           <div class="column prose">
             <Content />
@@ -178,6 +179,15 @@ const day = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year:
     color: var(--accent);
     text-decoration-color: var(--palette-teal);
     text-underline-offset: 0.2em;
+  }
+
+  .hero {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: var(--space-m) 0 var(--space-l);
+    border-radius: var(--space-2xs);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--gray) 35%, transparent);
   }
 
   .prose {

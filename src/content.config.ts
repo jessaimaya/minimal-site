@@ -25,9 +25,9 @@ const studies = defineCollection({
 	}),
 });
 
-// Blog posts, each with something running in it: either a live experiment
-// (builds in public/dist/wasm/<experiment>/, sources in src/native/) or an
-// embedded project hosted elsewhere.
+// Blog posts. Each shows its project as a live experiment (builds in
+// public/dist/wasm/<experiment>/, sources in src/native/), an embedded project
+// hosted elsewhere, or a hero image for projects that stay private.
 const blog = defineCollection({
 	loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
 	schema: z.object({
@@ -64,12 +64,18 @@ const blog = defineCollection({
 			// CSS aspect ratio of the frame, e.g. "9 / 16"
 			aspect: z.string().default('16 / 9'),
 		}).optional(),
+		// A still image shown at the top instead, for projects that can't run in the page
+		hero: z.object({
+			// Path under public/
+			src: z.string(),
+			alt: z.string(),
+		}).optional(),
 		// Path under public/ used for link previews
 		cover: z.string().optional(),
 		stack: z.array(z.string()).default([]),
 		links: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),
-	}).refine((post) => post.embed || (post.experiment && post.runtimes.length > 0), {
-		message: 'A post needs either an experiment with runtimes, or an embed',
+	}).refine((post) => post.embed || post.hero || (post.experiment && post.runtimes.length > 0), {
+		message: 'A post needs an experiment with runtimes, an embed, or a hero image',
 	}),
 });
 
