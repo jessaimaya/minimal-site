@@ -206,6 +206,32 @@ const day = new Intl.DateTimeFormat("en", { day: "numeric", month: "long", year:
     margin: var(--space-s) 0;
   }
 
+  .prose :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: var(--space-s) 0 var(--space-m);
+    color: var(--accent);
+  }
+
+  .prose :global(table) {
+    width: 100%;
+    margin: 0 0 var(--space-s);
+    border-collapse: collapse;
+    font-size: var(--step--1);
+  }
+  .prose :global(th),
+  .prose :global(td) {
+    padding: var(--space-3xs) var(--space-xs);
+    text-align: left;
+    border-bottom: 1px solid color-mix(in srgb, var(--gray) 35%, transparent);
+  }
+  .prose :global(th) {
+    font-family: "FiraCode", monospace;
+    font-weight: 400;
+    color: var(--gray);
+  }
+
   .prose :global(iframe) {
     display: block;
     width: 100%;
