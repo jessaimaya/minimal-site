@@ -1,0 +1,245 @@
+---
+// A photo seen through ribbed glass. WebGL bends the picture inside the band
+// [from, to]; without WebGL the plain photo stays.
+interface Props {
+  src: string;
+  width: number;
+  height: number;
+  /** Glass band, as fractions of the width. */
+  from?: number;
+  to?: number;
+  /** Focal point of the crop, 0 to 1. */
+  focusX?: number;
+  focusY?: number;
+  eager?: boolean;
+}
+const {
+  src,
+  width,
+  height,
+  from = 0,
+  to = 1,
+  focusX = 0.5,
+  focusY = 0.5,
+  eager = false,
+} = Astro.props;
+---
+
+<div
+  class="glass"
+  data-glass
+  data-from={from}
+  data-to={to}
+  data-x={focusX}
+  data-y={focusY}
+>
+  <img
+    src={src}
+    alt=""
+    width={width}
+    height={height}
+    loading={eager ? "eager" : "lazy"}
+    fetchpriority={eager ? "high" : undefined}
+    style={`object-position: ${focusX * 100}% ${focusY * 100}%`}
+  />
+  <canvas aria-hidden="true"></canvas>
+</div>
+
+<script>
+  const vertex = `
+    attribute vec2 corner;
+    varying vec2 at;
+    void main() {
+      at = corner * 0.5 + 0.5;
+      gl_Position = vec4(corner, 0.0, 1.0);
+    }`;
+
+  const fragment = `
+    precision highp float;
+    varying vec2 at;
+    uniform sampler2D photo;
+    uniform vec2 size;   // canvas, CSS pixels
+    uniform vec2 cover;  // part of the photo that is visible
+    uniform vec2 focus;
+    uniform vec2 band;
+    uniform float shift; // where the viewer stands, -1 to 1
+    uniform float rib;   // rib width, CSS pixels
+
+    vec3 look(vec2 p) {
+      p = clamp(p, 0.0, 1.0);
+      return texture2D(photo, (1.0 - cover) * focus + p * cover).rgb;
+    }
+
+    void main() {
+      vec2 p = vec2(at.x, 1.0 - at.y);
+      float x = p.x * size.x;
+      float inside = step(band.x * size.x, x) * step(x, band.y * size.x);
+      if (inside < 0.5) {
+        gl_FragColor = vec4(look(p), 1.0);
+        return;
+      }
+      float t = fract(x / rib) * 2.0 - 1.0;
+      // Each rib is a lens: steeper towards its edges
+      float bend = (t * 1.5 + t * t * t * 1.7 + shift * 1.3) * rib / size.x;
+      vec3 color = vec3(0.0);
+      float total = 0.0;
+      for (int i = -5; i <= 5; i++) {
+        float f = float(i) / 5.0;
+        float w = 1.0 - abs(f) * 0.7;
+        float spread = f * 0.022;
+        float split = 0.0035 + 0.006 * t * t;
+        color += w * vec3(
+          look(p + vec2(bend + spread - split, f * 0.004)).r,
+          look(p + vec2(bend + spread, f * 0.004)).g,
+          look(p + vec2(bend + spread + split, f * 0.004)).b
+        );
+        total += w;
+      }
+      color /= total;
+      color *= 1.0 - 0.3 * smoothstep(0.55, 1.0, t);
+      color += 0.07 * smoothstep(0.8, 1.0, -t);
+      gl_FragColor = vec4(color, 1.0);
+    }`;
+
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const mount = (root: HTMLElement) => {
+    const img = root.querySelector("img");
+    const canvas = root.querySelector("canvas");
+    const gl = canvas?.getContext("webgl", { antialias: false, alpha: false });
+    if (!img || !canvas || !gl) return;
+
+    const program = gl.createProgram();
+    if (!program) return;
+    for (const [type, source] of [
+      [gl.VERTEX_SHADER, vertex],
+      [gl.FRAGMENT_SHADER, fragment],
+    ] as const) {
+      const shader = gl.createShader(type);
+      if (!shader) return;
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    gl.useProgram(program);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+      gl.STATIC_DRAW,
+    );
+    const corner = gl.getAttribLocation(program, "corner");
+    gl.enableVertexAttribArray(corner);
+    gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    for (const [name, value] of [
+      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+      [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+      [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+    ] as const)
+      gl.texParameteri(gl.TEXTURE_2D, name, value);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+
+    const uniform = (name: string) => gl.getUniformLocation(program, name);
+    const number = (name: string) => Number(root.dataset[name]);
+    gl.uniform2f(uniform("focus"), number("x"), number("y"));
+    gl.uniform2f(uniform("band"), number("from"), number("to"));
+    const shiftAt = uniform("shift");
+
+    let shift = 0;
+    let target = 0;
+    let frame = 0;
+    const draw = () => {
+      frame = 0;
+      shift += (target - shift) * 0.07;
+      gl.uniform1f(shiftAt, shift);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (Math.abs(target - shift) > 0.002) request();
+    };
+    // Only draws while something is moving
+    const request = () => {
+      frame ||= requestAnimationFrame(draw);
+    };
+
+    new ResizeObserver(() => {
+      const { clientWidth: w, clientHeight: h } = root;
+      if (!w || !h) return;
+      const scale = Math.min(devicePixelRatio, 1.5);
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round(h * scale);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      const photo = img.naturalWidth / img.naturalHeight;
+      const box = w / h;
+      gl.uniform2f(uniform("size"), w, h);
+      gl.uniform2f(
+        uniform("cover"),
+        Math.min(1, box / photo),
+        Math.min(1, photo / box),
+      );
+      gl.uniform1f(uniform("rib"), w < 700 ? 34 : 58);
+      gl.uniform1f(shiftAt, shift);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      root.dataset.ready = "";
+    }).observe(root);
+
+    if (calm.matches) return;
+    let visible = false;
+    new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? false;
+    }).observe(root);
+    addEventListener(
+      "pointermove",
+      (event) => {
+        if (!visible || event.pointerType !== "mouse") return;
+        target = (event.clientX / innerWidth) * 2 - 1;
+        request();
+      },
+      { passive: true },
+    );
+    addEventListener(
+      "scroll",
+      () => {
+        if (!visible) return;
+        const { top, height } = root.getBoundingClientRect();
+        target = (top + height / 2) / innerHeight - 0.5;
+        request();
+      },
+      { passive: true },
+    );
+  };
+
+  document.querySelectorAll<HTMLElement>("[data-glass]").forEach((root) => {
+    const img = root.querySelector("img");
+    img?.decode().then(
+      () => mount(root),
+      () => {},
+    );
+  });
+</script>
+
+<style>
+  .glass {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  img,
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  canvas {
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+  [data-ready] canvas {
+    opacity: 1;
+  }
+</style>

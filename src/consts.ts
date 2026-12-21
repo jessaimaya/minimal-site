@@ -6,6 +6,9 @@ export const SITE_TITLE = "Jessaí Maya";
 export const SITE_DESCRIPTION =
   "Frontend Engineer & Architect with 14+ years building enterprise UI systems for regulated industries, most recently fintech.";
 export const SITE_EMAIL = "maya.jessai@gmail.com";
+// WhatsApp number for the client homepage: country code and digits only, such as
+// 5215512345678. While it's empty, the contact buttons open an email instead.
+export const WHATSAPP_NUMBER: string = "";
 export const SITE_LOCATION = "México City, MX";
 // GoatCounter page view endpoint (dashboard: https://jessai.goatcounter.com).
 // Its script skips localhost, so local development isn't counted.

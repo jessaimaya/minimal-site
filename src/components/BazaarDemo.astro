@@ -1,0 +1,204 @@
+---
+// A working miniature of the bazaar sales tool, with made-up products.
+// `sold` is where the demo starts, so the totals aren't all zero.
+const products = [
+  { name: "Libreta rayada", cost: 85, price: 130, stock: 6, sold: 2 },
+  { name: "Planner semanal", cost: 140, price: 210, stock: 4, sold: 1 },
+  { name: "Juego de plumas", cost: 40, price: 70, stock: 8, sold: 0 },
+];
+const sum = (value: (p: (typeof products)[number]) => number) =>
+  products.reduce((total, p) => total + value(p), 0);
+const pesos = (amount: number) => `$${amount.toLocaleString("en-US")}`;
+---
+
+<div class="demo" id="bazaar-demo" data-products={JSON.stringify(products)}>
+  <p class="heading">Control de ventas</p>
+  <ul>
+    {
+      products.map((p, i) => (
+        <li>
+          <span class="product">
+            {p.name}
+            <small>
+              {pesos(p.price)}, quedan <span data-left={i}>{p.stock - p.sold}</span>
+            </small>
+          </span>
+          <button type="button" data-sell={i} aria-label={`Registrar venta de ${p.name}`}>
+            Registrar
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+  <dl aria-live="polite">
+    <div>
+      <dt>Ventas</dt>
+      <dd data-total="sales">{pesos(sum((p) => p.price * p.sold))}</dd>
+    </div>
+    <div>
+      <dt>Pago al proveedor</dt>
+      <dd data-total="cost">{pesos(sum((p) => p.cost * p.sold))}</dd>
+    </div>
+    <div>
+      <dt>Por devolver</dt>
+      <dd data-total="left">{sum((p) => p.stock - p.sold)} piezas</dd>
+    </div>
+    <div class="profit">
+      <dt>Ganancia</dt>
+      <dd data-total="profit">
+        {pesos(sum((p) => (p.price - p.cost) * p.sold))}
+      </dd>
+    </div>
+  </dl>
+  <button type="button" class="undo" data-undo disabled>Deshacer última venta</button>
+</div>
+
+<script>
+  type Product = { cost: number; price: number; stock: number; sold: number };
+
+  const demo = document.getElementById("bazaar-demo");
+  if (demo) {
+    const products: Product[] = JSON.parse(demo.dataset.products ?? "[]");
+    const history: number[] = [];
+    const undo = demo.querySelector<HTMLButtonElement>("[data-undo]");
+    const pesos = (amount: number) => `$${amount.toLocaleString("en-US")}`;
+    const setText = (selector: string, text: string) => {
+      const element = demo.querySelector(selector);
+      if (element && element.textContent !== text) element.textContent = text;
+    };
+
+    const render = () => {
+      let sales = 0;
+      let cost = 0;
+      let left = 0;
+      products.forEach((p, i) => {
+        sales += p.price * p.sold;
+        cost += p.cost * p.sold;
+        left += p.stock - p.sold;
+        setText(`[data-left="${i}"]`, String(p.stock - p.sold));
+        const sell = demo.querySelector<HTMLButtonElement>(`[data-sell="${i}"]`);
+        if (sell) {
+          sell.disabled = p.sold >= p.stock;
+          sell.textContent = sell.disabled ? "Agotado" : "Registrar";
+        }
+      });
+      setText('[data-total="sales"]', pesos(sales));
+      setText('[data-total="cost"]', pesos(cost));
+      setText('[data-total="left"]', `${left} ${left === 1 ? "pieza" : "piezas"}`);
+      setText('[data-total="profit"]', pesos(sales - cost));
+      if (undo) undo.disabled = history.length === 0;
+    };
+
+    demo.addEventListener("click", (event) => {
+      const button = (event.target as Element).closest("button");
+      if (!button) return;
+      if (button.dataset.sell !== undefined) {
+        const index = Number(button.dataset.sell);
+        const product = products[index];
+        if (!product) return;
+        product.sold += 1;
+        history.push(index);
+      } else {
+        const product = products[history.pop() ?? -1];
+        if (product) product.sold -= 1;
+      }
+      render();
+    });
+  }
+</script>
+
+<style>
+  .demo {
+    background: var(--paper);
+    color: var(--ink);
+    padding: 1.5rem;
+    border-radius: 0.5rem;
+  }
+  .heading {
+    margin: 0 0 0.5rem;
+    font-weight: 500;
+    font-size: 1.2rem;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .product {
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  small {
+    display: block;
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--soft);
+  }
+  button {
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 99px;
+  }
+  li button {
+    min-width: 7rem;
+    min-height: 44px;
+    border: 0;
+    background: var(--ink);
+    color: #fff;
+  }
+  li button:hover {
+    background: #3b4346;
+  }
+  li button:disabled {
+    background: var(--line);
+    color: var(--soft);
+    cursor: default;
+  }
+  dl {
+    margin: 0;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.15rem 0;
+  }
+  dd {
+    margin: 0;
+    font-weight: 500;
+  }
+  dl .profit {
+    align-items: center;
+    margin-top: 0.6rem;
+    padding: 0.5rem 0.8rem;
+    background: var(--pale);
+    font-size: 1.15rem;
+    font-weight: 500;
+  }
+  .undo {
+    margin-top: 0.6rem;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    text-decoration: underline;
+  }
+  .undo:disabled {
+    color: var(--soft);
+    text-decoration: none;
+    cursor: default;
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+// Text whose words come into focus as it scrolls into view (CSS only).
+interface Props {
+  text: string;
+}
+const words = Astro.props.text.split(" ");
+---
+
+{words.map((word, i) => <Fragment><span style={`--i:${i / words.length}`}>{word}</span>{" "}</Fragment>)}
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      span {
+        animation: focus linear both;
+        animation-timeline: view();
+        animation-range: cover calc(8% + var(--i) * 22%) cover calc(18% + var(--i) * 22%);
+      }
+    }
+  }
+  @keyframes focus {
+    from {
+      opacity: 0.15;
+      filter: blur(3px);
+    }
+  }
+</style>

@@ -9,6 +9,9 @@ interface Props {
   title: string;
   description: string;
   image?: string;
+  imageAlt?: string;
+  // The client homepage uses its own fonts
+  preloadFonts?: boolean;
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -17,6 +20,8 @@ const {
   title,
   description,
   image = "/og.png",
+  imageAlt = "Jessaí Maya, Frontend Engineer & Architect",
+  preloadFonts = true,
 } = Astro.props;
 ---
 
@@ -37,48 +42,25 @@ const {
 <style is:global set:html={paletteCss}></style>
 
 <!-- Font preloads -->
-<link
-  rel="preload"
-  href="/fonts/FiraCode-Light.ttf"
-  as="font"
-  type="font/ttf"
-  crossorigin
-/>
-<link
-  rel="preload"
-  href="/fonts/FiraCode-Regular.ttf"
-  as="font"
-  type="font/ttf"
-  crossorigin
-/>
-<link
-  rel="preload"
-  href="/fonts/FiraCode-Bold.ttf"
-  as="font"
-  type="font/ttf"
-  crossorigin
-/>
-<link
-  rel="preload"
-  href="/fonts/OpenSans-Light.ttf"
-  as="font"
-  type="font/ttf"
-  crossorigin
-/>
-<link
-  rel="preload"
-  href="/fonts/OpenSans-Regular.ttf"
-  as="font"
-  type="font/ttf"
-  crossorigin
-/>
-<link
-  rel="preload"
-  href="/fonts/OpenSans-Bold.ttf"
-  as="font"
-  type="font/ttf"
-  crossorigin
-/>
+{
+  preloadFonts &&
+    [
+      "FiraCode-Light.ttf",
+      "FiraCode-Regular.ttf",
+      "FiraCode-Bold.ttf",
+      "OpenSans-Light.ttf",
+      "OpenSans-Regular.ttf",
+      "OpenSans-Bold.ttf",
+    ].map((file) => (
+      <link
+        rel="preload"
+        href={`/fonts/${file}`}
+        as="font"
+        type="font/ttf"
+        crossorigin
+      />
+    ))
+}
 <!-- Canonical URL -->
 <link rel="canonical" href={canonicalURL} />
 
@@ -96,7 +78,7 @@ const {
 <meta property="og:image" content={new URL(image, Astro.url)} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Jessaí Maya, Frontend Engineer & Architect" />
+<meta property="og:image:alt" content={imageAlt} />
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image" />
@@ -104,4 +86,4 @@ const {
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
 <meta property="twitter:image" content={new URL(image, Astro.url)} />
-<meta property="twitter:image:alt" content="Jessaí Maya, Frontend Engineer & Architect" />
+<meta property="twitter:image:alt" content={imageAlt} />

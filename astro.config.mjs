@@ -18,7 +18,7 @@ export default defineConfig({
     },
   },
   redirects: {
-    "/about": "/#about",
+    "/about": "/developer#about",
   },
   integrations: [
     mdx(),

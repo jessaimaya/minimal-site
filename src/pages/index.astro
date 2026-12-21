@@ -1,34 +1,1376 @@
 ---
+// Client homepage, in Spanish, for small local businesses.
+// The English profile for recruiters lives at /developer.
+// Photos in /img/home are CC0. From rawpixel.com: 5917969 (taller), 6038126 (masa),
+// 3284652 (plantas). From Wikimedia Commons, by page id: 62126370 (herramientas),
+// 62178625 (hilos), 61713885 (cafe), 62314814 (bascula), 61806664 (boceto),
+// 61689104 (discos), 61804277 (cuaderno), 61681452 (cepillo), 61810454 (flores).
 import BaseHead from "../components/BaseHead.astro";
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
-import Bio from "../components/Bio.astro";
-import AboutMe from "../components/AboutMe.astro";
-import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
-import SocialLinks from "../components/SocialLinks.astro";
-import Work from "../components/Work.astro";
-import Education from "../components/Education.astro";
+import BazaarDemo from "../components/BazaarDemo.astro";
+import GlassPhoto from "../components/GlassPhoto.astro";
+import Reveal from "../components/Reveal.astro";
+import { SITE_EMAIL, SITE_TITLE, WHATSAPP_NUMBER } from "../consts";
+
+// The form is the main way in. The link under it is for people who would
+// rather write directly: WhatsApp once there is a number, email until then.
+const message = "Hola, Jessaí. Me gustaría platicarte de mi negocio.";
+const direct = WHATSAPP_NUMBER
+  ? {
+      label: "Prefiero escribir por WhatsApp",
+      href: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
+    }
+  : {
+      label: "Prefiero escribir por correo",
+      href: `mailto:${SITE_EMAIL}?subject=${encodeURIComponent("Una herramienta para mi negocio")}&body=${encodeURIComponent(message)}`,
+    };
+
+const services = [
+  {
+    name: "Herramientas internas",
+    photo: "/img/home/herramientas.webp",
+    focus: "50%",
+    detail:
+      "Un sistema para dar seguimiento a pedidos, citas, expedientes, proyectos o lo que tu equipo hoy lleva en hojas de cálculo.",
+  },
+  {
+    name: "Automatización",
+    photo: "/img/home/hilos.webp",
+    focus: "62%",
+    detail:
+      "Las tareas que se repiten, como copiar datos, enviar avisos o llenar documentos, se hacen solas.",
+  },
+  {
+    name: "Asistentes con inteligencia artificial",
+    photo: "/img/home/cafe.webp",
+    focus: "48%",
+    detail:
+      "Encuentran respuestas en tus documentos o realizan tareas por chat o voz, con tu aprobación.",
+  },
+  {
+    name: "Reportes y tableros",
+    photo: "/img/home/bascula.webp",
+    focus: "62%",
+    detail: "La información que ya tienes, ordenada para entenderla y decidir.",
+  },
+  {
+    name: "Sitios y aplicaciones web",
+    photo: "/img/home/boceto.webp",
+    focus: "88%",
+    detail: "Desde el diseño hasta la publicación, para tus clientes o para tu equipo.",
+  },
+];
+
+const highlights = [
+  ["Herramientas internas", "La información de tu equipo, en un solo lugar."],
+  ["Automatización", "Lo repetitivo se hace solo."],
+  ["Inteligencia artificial", "Respuestas a partir de tus documentos."],
+];
+
+const chapters = [
+  ["servicios", "Servicios"],
+  ["ejemplos", "Trabajo"],
+  ["proceso", "Proceso"],
+  ["sobre-mi", "Sobre mí"],
+  ["contacto", "Contacto"],
+];
+
+const steps = [
+  [
+    "Conozco tu forma de trabajar",
+    "Te acompaño en tu día a día para entender tu proceso. Juntos identificamos qué tareas te quitan más tiempo y cuáles se pueden simplificar o automatizar.",
+  ],
+  [
+    "Una primera versión en 48 horas",
+    "En menos de dos días tienes un prototipo funcionando. Lo ves en acción y decides si es la herramienta que necesitas antes de pagar por ella.",
+  ],
+  [
+    "La probamos con casos reales",
+    "La usas con tus pedidos, clientes y datos de todos los días. Ajusto lo necesario hasta que funcione como esperas.",
+  ],
+  [
+    "Sin aprender nada nuevo",
+    "La herramienta se adapta a ti y funciona con lo que ya usas, como WhatsApp, tu correo o una hoja de cálculo.",
+  ],
+];
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="es-MX">
   <head>
     <BaseHead
-      title={`${SITE_TITLE} | Frontend Engineer & Architect`}
-      description={SITE_DESCRIPTION}
+      title={`${SITE_TITLE} | Software a la medida para tu negocio`}
+      description="Diseño y desarrollo software a la medida: herramientas internas, automatización y asistentes con inteligencia artificial."
+      image="/og-home.jpg"
+      imageAlt="Dedica tu tiempo a lo que sabes hacer. Jessaí Maya, software a la medida."
+      preloadFonts={false}
+    />
+    <link
+      rel="preload"
+      href="/fonts/inter-tight-var.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
   </head>
 
   <body>
-    <div class="u-container">
-      <Header />
-      <Bio />
-      <SocialLinks />
-      <AboutMe />
-      <Work />
-      {/* <Experiments /> hidden until projects ship; re-enable as projects ship; data in src/data/experiments.ts */}
-      <Education />
-      <Footer />
-    </div>
+    <a class="skip" href="#contenido">Ir al contenido</a>
+
+    <nav class="chapters" id="chapters" aria-label="Secciones" data-tone="dark">
+      <ol>
+        {
+          chapters.map(([id, label], i) => (
+            <li>
+              <a href={`#${id}`}>{i + 1}. {label}</a>
+            </li>
+          ))
+        }
+      </ol>
+      <span class="track"><span></span></span>
+    </nav>
+
+    <details class="menu" id="menu">
+      <summary>
+        <span>Jessaí Maya</span>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M1 5.5h14M1 10.5h14" stroke="currentColor" stroke-width="1.3" />
+        </svg>
+        <span class="sr">Menú</span>
+      </summary>
+      <div>
+        {chapters.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+        <a href="/blog">Blog (en inglés)</a>
+        <a href="/developer" lang="en">Developer profile</a>
+      </div>
+    </details>
+
+    <main id="contenido">
+      <section class="photo hero" data-tone="dark">
+        <GlassPhoto
+          src="/img/home/taller.webp"
+          width={1024}
+          height={576}
+          from={0.5}
+          focusX={0.35}
+          focusY={0.6}
+          eager
+        />
+        <div class="wrap opening">
+          <h1>Dedica tu tiempo a lo que sabes hacer.</h1>
+          <p>
+            Diseño y desarrollo software a la medida para simplificar el trabajo de
+            todos los días: herramientas internas, automatización y asistentes con
+            inteligencia artificial.
+          </p>
+          <div class="actions">
+            <a class="pill" href="#contacto">Platiquemos de tu negocio</a>
+            <a class="plain" href="#ejemplos">Ver trabajo</a>
+          </div>
+        </div>
+        <dl class="wrap highlights">
+          {
+            highlights.map(([name, detail]) => (
+              <div>
+                <dt>{name}</dt>
+                <dd>{detail}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="wrap statement" data-tone="light" aria-label="Experiencia">
+        <p class="kind">Experiencia</p>
+        <div>
+          <p class="big">
+            <Reveal
+              text="En más de 14 años he desarrollado software para empresas reconocidas, nacionales e internacionales. Lo más valioso que aprendí es escuchar cómo trabaja la gente antes de escribir una sola línea de código."
+            />
+          </p>
+        </div>
+      </section>
+
+      <section class="photo services" id="servicios" data-tone="dark">
+        <GlassPhoto
+          src="/img/home/plantas.webp"
+          width={1024}
+          height={683}
+          to={0.62}
+          focusY={0.4}
+        />
+        <div class="wrap">
+          <h2 class="huge">En qué puedo ayudarte</h2>
+          <div class="picker" id="picker">
+            <div class="cards" tabindex="0" role="group" aria-label="Servicios">
+              {
+                services.map((service) => (
+                  <article>
+                    <img
+                      src={service.photo}
+                      alt=""
+                      width="1280"
+                      height="853"
+                      loading="lazy"
+                      style={`object-position: ${service.focus} 50%`}
+                    />
+                    <div>
+                      <h3>{service.name}</h3>
+                      <p>{service.detail}</p>
+                    </div>
+                  </article>
+                ))
+              }
+            </div>
+            <div class="arrows">
+              <button type="button" data-step="-1" aria-label="Servicio anterior">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path d="M14 8H2m5-5L2 8l5 5" fill="none" stroke="currentColor" stroke-width="1.3" />
+                </svg>
+              </button>
+              <button type="button" data-step="1" aria-label="Servicio siguiente">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path d="M2 8h12M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.3" />
+                </svg>
+              </button>
+            </div>
+            <ul class="names">
+              {
+                services.map((service, i) => (
+                  <li>
+                    <button type="button" data-show={i} aria-current={i === 0 ? "true" : undefined}>
+                      {service.name}
+                    </button>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="work" id="ejemplos" data-tone="light">
+        <div class="wrap">
+          <h2 class="huge">Trabajo realizado</h2>
+
+        <article class="calx">
+          <div class="story">
+            <p class="kind">Herramienta interna</p>
+            <h3>Un pedido de stickers pasa por muchas manos</h3>
+            <p>
+              Calx imprime stickers y etiquetas. Cada pedido pasa por diseño,
+              impresión, corte y entrega, y todo se llevaba en una hoja de cálculo
+              que, con miles de filas, dejó de aceptar pedidos nuevos.
+            </p>
+            <p>
+              Desarrollé un tablero donde cada área ve lo que le corresponde y los
+              cambios aparecen al momento. El equipo lo sigue usando.
+            </p>
+            <a class="pill quiet" href="/blog/calx-dashboard">Cómo lo hice (en inglés)</a>
+          </div>
+          <div class="stage">
+            <GlassPhoto src="/img/home/discos.webp" width={1280} height={853} focusX={0.5} focusY={0.5} />
+            <img class="screen"
+            src="/blog/calx-dashboard/master-detail.jpg"
+            alt="El tablero de Calx con una lista de pedidos, su estado y un pedido abierto con sus productos. Los datos son de ejemplo."
+            width="1095"
+            height="1092"
+            loading="lazy"
+          />
+          </div>
+        </article>
+
+        <article class="assistant">
+          <div class="story">
+            <p class="kind">Asistente con IA</p>
+            <h3>Un asistente que responde con fuentes</h3>
+            <p>
+              Un prototipo para un posible cliente. Responde dudas sobre trámites
+              médicos a partir de documentos oficiales, muestra la fuente de cada
+              respuesta y avisa cuando no tiene la información.
+            </p>
+            <p>
+              La misma idea sirve para manuales, contratos,
+              políticas internas o preguntas frecuentes.
+            </p>
+            <a class="pill quiet" href="/blog/rag-insurance-assistant">Cómo funciona (en inglés)</a>
+          </div>
+          <div class="stage">
+            <GlassPhoto src="/img/home/cuaderno.webp" width={1280} height={853} focusX={0.4} focusY={0.5} />
+            <img class="screen"
+            src="/blog/rag-assistant/answer.jpg"
+            alt="El asistente de prueba rechaza dar un diagnóstico y manda a la persona a urgencias"
+            loading="lazy"
+          />
+          </div>
+        </article>
+
+        <article class="fund">
+          <div class="story">
+            <p class="kind">Tablero por conversación</p>
+            <h3>Un tablero que se actualiza conversando</h3>
+            <p>
+              Para seguir el ahorro universitario de mi familia hice un tablero sin
+              formularios. Escribo “agrega mi aportación de octubre” y un asistente
+              registra el dato, me confirma el cambio y espera mi aprobación.
+            </p>
+            <p>
+              Así puede funcionar cualquier registro que hoy se captura a mano.
+            </p>
+            <a class="pill quiet" href="/blog/finance-dashboards">Cómo funciona (en inglés)</a>
+          </div>
+          <div class="stage">
+            <GlassPhoto src="/img/home/cepillo.webp" width={1280} height={778} focusX={0.5} focusY={0.5} />
+            <img class="screen"
+            src="/blog/finance-dashboards/fondo-hero.jpg"
+            alt="Tablero de ahorro universitario con el valor actual, los totales y el desglose por banco. Los datos son de ejemplo."
+            loading="lazy"
+          />
+          </div>
+        </article>
+
+        <article class="bazaar">
+          <div class="story">
+            <p class="kind">Herramienta para un evento</p>
+            <h3>Una herramienta para un solo fin de semana</h3>
+            <p>
+              Mi esposa vendió libretas y planners de reventa en un bazar de dos
+              días. Necesitaba saber qué se vendió, cuánto pagar a su proveedor,
+              cuánto ganó y qué devolver.
+            </p>
+            <p>
+              A partir de su lista de productos preparé, con ayuda de inteligencia
+              artificial, una herramienta para ese evento. No todo software tiene
+              que ser un sistema grande ni durar para siempre.
+            </p>
+          </div>
+          <div class="stage">
+            <GlassPhoto src="/img/home/flores.webp" width={1280} height={853} focusX={0.4} focusY={0.4} />
+            <div class="live">
+              <BazaarDemo />
+              <p>Versión reducida con productos inventados. Puedes probarla.</p>
+            </div>
+          </div>
+        </article>
+
+        </div>
+      </section>
+
+      <section class="pale" data-tone="light">
+        <div class="wrap statement">
+          <h2 class="kind">Inteligencia artificial, con criterio</h2>
+          <div>
+            <p class="big">
+              <Reveal
+                text="La inteligencia artificial me permite desarrollar en menos tiempo, y eso pone una herramienta a la medida al alcance de un negocio pequeño."
+              />
+            </p>
+            <p class="aside">
+              Cuando aporta valor, también forma parte de la herramienta: entiende un
+              mensaje de voz, lee una lista o prepara un reporte. Tú apruebas antes de
+              que algo se publique. Si no la necesitas, te lo digo.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="process" id="proceso" data-tone="light">
+        <div class="wrap">
+          <h2 class="huge">Cómo trabajo</h2>
+          <ol>
+            {
+              steps.map(([name, detail], i) => (
+                <li>
+                  <span aria-hidden="true">{i + 1}</span>
+                  <h3>{name}</h3>
+                  <p>{detail}</p>
+                </li>
+              ))
+            }
+          </ol>
+          <p class="big promise">
+            <Reveal
+              text="Tú sigues trabajando como siempre. La herramienta aprende tu forma de trabajar y se encarga de lo demás."
+            />
+          </p>
+        </div>
+      </section>
+
+      <section class="pale about" id="sobre-mi" data-tone="light">
+        <div class="wrap">
+          <div class="bio">
+            <h2>Soy Jessaí Maya</h2>
+            <div>
+              <p>
+                Estudié arte y animación, y llevo más de 14 años desarrollando software
+                en la Ciudad de México, sobre todo para empresas grandes.
+              </p>
+              <p>
+                Me gusta trabajar cerca de la gente, entender su día a día y crear
+                herramientas que amplíen lo que ya saben hacer.
+              </p>
+            </div>
+          </div>
+          <img
+            src="/img/home/jessai.webp"
+            alt="Retrato de Jessaí Maya, con gorro tejido y lentes"
+            width="1100"
+            height="1470"
+            loading="lazy"
+          />
+        </div>
+      </section>
+
+      <section class="photo closing" id="contacto" data-tone="dark">
+        <GlassPhoto
+          src="/img/home/masa.webp"
+          width={1024}
+          height={679}
+          to={0.5}
+          focusX={0.5}
+          focusY={0.25}
+        />
+        <div class="wrap talk">
+          <h2 class="huge">Platiquemos de tu negocio</h2>
+          <div class="ask">
+            <p>
+              Cuéntame qué te quita más tiempo y vemos juntos cómo resolverlo. No
+              necesitas saber de tecnología.
+            </p>
+            <form
+              class="form"
+              id="form"
+              name="contacto"
+              method="POST"
+              data-netlify="true"
+              netlify-honeypot="direccion"
+            >
+              <input type="hidden" name="form-name" value="contacto" />
+              <p class="trap" aria-hidden="true">
+                <label>No llenes este campo <input name="direccion" tabindex="-1" autocomplete="off" /></label>
+              </p>
+              <label>
+                <span>Tu nombre</span>
+                <input name="nombre" required autocomplete="name" />
+              </label>
+              <label>
+                <span>WhatsApp o correo</span>
+                <input name="contacto" required autocomplete="email" />
+              </label>
+              <label>
+                <span>¿Qué te quita más tiempo?</span>
+                <textarea name="mensaje" rows="3" required></textarea>
+              </label>
+              <button class="pill" type="submit">Enviar</button>
+              <p class="status" role="status"></p>
+            </form>
+            <a class="plain" href={direct.href}>{direct.label}</a>
+          </div>
+        </div>
+        <footer class="wrap">
+          <p>Jessaí Maya, Ciudad de México</p>
+          <p>
+            <a href="/blog">Blog (en inglés)</a>
+            <a href="/developer" lang="en">Hiring for your team? See my profile</a>
+          </p>
+        </footer>
+      </section>
+    </main>
   </body>
 </html>
+
+<script>
+  // Chapter bar: progress line, current chapter and tone of what is behind it
+  const bar = document.getElementById("chapters");
+  if (bar) {
+    const links = [...bar.querySelectorAll<HTMLAnchorElement>("a")];
+    const targets = links.map((a) => document.getElementById(a.hash.slice(1)));
+    const tones = [...document.querySelectorAll<HTMLElement>("main [data-tone]")];
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const line = innerHeight * 0.4;
+      const tops = targets.map((el) => el?.getBoundingClientRect().top ?? Infinity);
+      const current = tops.filter((top) => top <= line).length - 1;
+      let progress = 0;
+      if (current >= 0) {
+        const start = tops[current] ?? 0;
+        const end =
+          tops[current + 1] ?? document.documentElement.getBoundingClientRect().bottom;
+        progress = (current + Math.min(1, (line - start) / (end - start))) / links.length;
+      }
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) progress = 1;
+      bar.style.setProperty("--progress", String(progress));
+      links.forEach((a, i) => {
+        if (i === current) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+      const behind = tones.filter((el) => el.getBoundingClientRect().top <= 24).pop();
+      bar.dataset.tone = behind?.dataset.tone ?? "dark";
+    };
+    const queue = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
+    update();
+  }
+
+  // Sends the form without leaving the page; Netlify stores it and emails it
+  const form = document.querySelector<HTMLFormElement>("#form");
+  if (form) {
+    const status = form.querySelector<HTMLElement>(".status");
+    const send = form.querySelector<HTMLButtonElement>("button");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!status || !send) return;
+      send.disabled = true;
+      status.textContent = "Enviando…";
+      try {
+        const body = new URLSearchParams();
+        new FormData(form).forEach((value, key) => body.append(key, String(value)));
+        const response = await fetch("/", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: body.toString(),
+        });
+        if (!response.ok) throw new Error(String(response.status));
+        form.classList.add("sent");
+        status.textContent = "Gracias. Te escribo en menos de un día hábil.";
+      } catch {
+        send.disabled = false;
+        status.textContent =
+          "No se pudo enviar. Inténtalo de nuevo o usa el enlace de abajo.";
+      }
+    });
+  }
+
+  const menu = document.querySelector<HTMLDetailsElement>("#menu");
+  if (menu) {
+    document.addEventListener("click", (event) => {
+      const target = event.target as Element;
+      if (!menu.contains(target) || target.closest("a")) menu.open = false;
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !menu.open) return;
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
+    });
+  }
+
+  // Services: the names, the arrows and swiping all move the same row of cards
+  const picker = document.getElementById("picker");
+  const cards = picker?.querySelector<HTMLElement>(".cards");
+  if (picker && cards) {
+    const names = [...picker.querySelectorAll<HTMLButtonElement>("[data-show]")];
+    const arrows = [...picker.querySelectorAll<HTMLButtonElement>("[data-step]")];
+    let current = 0;
+    const mark = (index: number) => {
+      current = index;
+      names.forEach((name, i) => {
+        if (i === index) name.setAttribute("aria-current", "true");
+        else name.removeAttribute("aria-current");
+      });
+      arrows.forEach((arrow) => {
+        const next = index + Number(arrow.dataset.step);
+        arrow.disabled = next < 0 || next >= names.length;
+      });
+    };
+    const step = () => {
+      const [first, second] = cards.children as unknown as HTMLElement[];
+      return first && second ? second.offsetLeft - first.offsetLeft : cards.clientWidth;
+    };
+    picker.addEventListener("click", (event) => {
+      const button = (event.target as Element).closest("button");
+      if (!button) return;
+      const index =
+        button.dataset.show !== undefined
+          ? Number(button.dataset.show)
+          : current + Number(button.dataset.step);
+      cards.scrollTo({ left: index * step() });
+      mark(index);
+    });
+    cards.addEventListener("scrollend", () => mark(Math.round(cards.scrollLeft / step())));
+    mark(0);
+  }
+</script>
+
+<style is:global>
+  @font-face {
+    font-family: "Inter Tight";
+    src: url("/fonts/inter-tight-var.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+</style>
+
+<style>
+  body {
+    --paper: #ffffff;
+    --pale: #f1f2f1;
+    --ink: #15191b;
+    --soft: #5b6366;
+    --line: #dcdfde;
+    --gap: clamp(5rem, 10vw, 9rem);
+    --edge: clamp(1.25rem, 2.4vw, 2.25rem);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Inter Tight", system-ui, sans-serif;
+    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+  }
+  .wrap {
+    width: min(100% - var(--edge) * 2, 92rem);
+    margin-inline: auto;
+  }
+  section[id] {
+    scroll-margin-top: 0;
+  }
+  p,
+  h1,
+  h2,
+  h3,
+  dl,
+  dd,
+  ol,
+  ul {
+    margin: 0;
+    padding: 0;
+  }
+  ol,
+  ul {
+    list-style: none;
+  }
+  p {
+    max-width: 56ch;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 400;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: clamp(2.6rem, 1.5rem + 3.6vw, 5rem);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+  }
+  .huge {
+    font-size: clamp(2.7rem, 1.2rem + 5.6vw, 7rem);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  h3 {
+    font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.4rem);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+  }
+  .big {
+    max-width: 30ch;
+    font-size: clamp(1.75rem, 1.2rem + 2.2vw, 3.25rem);
+    line-height: 1.14;
+    letter-spacing: -0.035em;
+  }
+  .kind {
+    font-size: 1rem;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: var(--soft);
+  }
+  a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  .skip,
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .skip:focus {
+    position: fixed;
+    left: 1rem;
+    top: 1rem;
+    z-index: 5;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    padding: 0.6rem 1rem;
+    background: var(--paper);
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0.5rem 1.4rem;
+    border-radius: 99px;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pill:hover {
+    background: #d9dedd;
+  }
+  .quiet {
+    background: var(--pale);
+  }
+
+  /* Chapter bar */
+  .chapters {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 3;
+    color: #fff;
+    transition:
+      color 0.25s,
+      background 0.25s;
+    font-size: 0.9375rem;
+    background: rgb(20 24 26 / 0.35);
+    backdrop-filter: blur(14px);
+  }
+  .chapters[data-tone="light"] {
+    color: var(--ink);
+    background: rgb(255 255 255 / 0.82);
+  }
+  .chapters ol {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .chapters a {
+    display: block;
+    padding: 0.85rem var(--edge);
+    text-decoration: none;
+    opacity: 0.72;
+    transition: opacity 0.2s;
+  }
+  .chapters a:hover,
+  .chapters a[aria-current] {
+    opacity: 1;
+  }
+  .track {
+    display: block;
+    height: 1px;
+    background: color-mix(in srgb, currentColor 22%, transparent);
+  }
+  .track span {
+    display: block;
+    height: 100%;
+    background: currentColor;
+    transform: scaleX(var(--progress, 0));
+    transform-origin: left;
+  }
+
+  /* Floating menu */
+  .menu {
+    position: fixed;
+    bottom: 1.25rem;
+    left: 50%;
+    translate: -50% 0;
+    z-index: 4;
+    width: 14.5rem;
+    border-radius: 1.6rem;
+    background: rgb(255 255 255 / 0.88);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 6px 28px rgb(15 20 22 / 0.18);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .menu summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.1rem;
+    padding: 0 1.3rem;
+    font-weight: 500;
+    font-size: 1rem;
+    cursor: pointer;
+    list-style: none;
+    border-radius: inherit;
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu div {
+    position: absolute;
+    inset: auto 0 calc(100% + 0.5rem);
+    padding: 0.7rem 0;
+    border-radius: 1.2rem;
+    background: var(--paper);
+    box-shadow: 0 6px 28px rgb(15 20 22 / 0.18);
+  }
+  .menu div a {
+    display: block;
+    padding: 0.6rem 1.3rem;
+    text-decoration: none;
+  }
+  .menu div a:hover {
+    background: var(--pale);
+  }
+
+  /* Photo sections */
+  .photo {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    background: #14181a;
+    color: #fff;
+  }
+  .photo > :global(.glass) {
+    z-index: -1;
+  }
+  .photo > :global(.glass)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--shade);
+  }
+
+  .hero {
+    --shade: linear-gradient(90deg, rgb(12 16 18 / 0.05) 25%, rgb(12 16 18 / 0.5) 60%),
+      linear-gradient(transparent 55%, rgb(12 16 18 / 0.72) 88%);
+    min-height: 100svh;
+    justify-content: space-between;
+  }
+  .opening {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-top: clamp(6.5rem, 15vh, 10rem);
+    padding-bottom: 3rem;
+  }
+  .opening > * {
+    grid-column: 2;
+  }
+  .opening p {
+    margin-top: 1.6rem;
+    max-width: 46ch;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.75rem;
+    margin-top: 2.25rem;
+  }
+  .plain {
+    padding-block: 0.7rem;
+    text-decoration: none;
+  }
+  .plain:hover {
+    text-decoration: underline;
+  }
+  .highlights {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid rgb(255 255 255 / 0.35);
+    padding-bottom: 6.5rem;
+  }
+  .highlights div {
+    padding: 1.2rem 2rem 0 0;
+  }
+  .highlights dt {
+    font-size: 1rem;
+    opacity: 0.8;
+  }
+  .highlights dd {
+    margin-top: 1.6rem;
+    font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+
+  .statement {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 1.5rem;
+    padding-block: var(--gap);
+  }
+  .statement .kind {
+    padding-top: 0.6rem;
+    max-width: 18ch;
+  }
+  .aside {
+    margin-top: 2.5rem;
+    color: var(--soft);
+  }
+  .pale {
+    background: var(--pale);
+  }
+
+  .services {
+    --shade: linear-gradient(rgb(14 18 18 / 0.62), rgb(14 18 18 / 0.5));
+    padding-block: clamp(6.5rem, 11vw, 10rem) 7rem;
+  }
+  .picker {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    gap: 0 clamp(2rem, 6vw, 6rem);
+    margin-top: clamp(3rem, 9vw, 8rem);
+  }
+  .cards {
+    grid-row: 1 / 3;
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    border-radius: 0.5rem;
+  }
+  .cards article {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    min-height: clamp(18rem, 27vw, 25rem);
+    padding: 0.4rem;
+    border-radius: 0.5rem;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .cards img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+    border-radius: 0.3rem;
+  }
+  .cards article div {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: clamp(1rem, 2vw, 1.75rem);
+  }
+  .names button {
+    width: 100%;
+    padding: 0.8rem 0;
+    border: 0;
+    border-top: 1px solid rgb(255 255 255 / 0.3);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    text-align: left;
+    cursor: pointer;
+    opacity: 0.75;
+    transition:
+      opacity 0.2s,
+      padding 0.3s;
+  }
+  .names button:hover {
+    opacity: 1;
+  }
+  .names button[aria-current] {
+    opacity: 1;
+    padding-left: 1.1rem;
+    background: radial-gradient(circle at 0.25rem 50%, #fff 0.18rem, transparent 0.21rem);
+  }
+  .arrows {
+    grid-area: 2 / 2;
+    display: flex;
+    gap: 0.5rem;
+    padding-top: 1.5rem;
+  }
+  .names {
+    grid-area: 1 / 2;
+  }
+  .arrows button {
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    height: 2.75rem;
+    border: 1px solid rgb(255 255 255 / 0.5);
+    border-radius: 99px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .arrows button:hover {
+    background: rgb(255 255 255 / 0.15);
+  }
+  .arrows button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .work {
+    padding-block: var(--gap);
+  }
+  .work article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 2rem clamp(2rem, 5vw, 5rem);
+    padding-block: 1.25rem clamp(3rem, 6vw, 5.5rem);
+    border-top: 1px solid var(--line);
+  }
+  .work .huge {
+    margin-bottom: clamp(3rem, 7vw, 6rem);
+  }
+  .work article:last-child {
+    padding-bottom: 0;
+  }
+  .story h3 {
+    margin: clamp(1.5rem, 4vw, 3.5rem) 0 1.4rem;
+  }
+  .story h3 ~ p {
+    color: var(--soft);
+  }
+  .story p + p {
+    margin-top: 0.9em;
+  }
+  .story .pill {
+    margin-top: 1.75rem;
+  }
+  .stage {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    min-height: clamp(20rem, 42vw, 40rem);
+    padding: clamp(1.25rem, 5vw, 4.5rem);
+    border-radius: 0.5rem;
+    /* clip, not hidden: hidden makes this a scroll container, and the
+       screenshots' scroll-driven color would follow it and never move */
+    overflow: clip;
+  }
+  .stage > :global(.glass) {
+    z-index: -1;
+  }
+  /* Each project has its client's colors: muted here so they sit with the
+     page, and back to full color when someone looks at them */
+  /* Same filter list in both states, so it fades instead of jumping.
+     Kept as literal values: keyframes drop filters built from var(). */
+  .screen {
+    width: 100%;
+    height: auto;
+    border-radius: 0.4rem;
+    box-shadow: 0 20px 60px rgb(10 14 16 / 0.35);
+    filter: grayscale(1) sepia(0.12) contrast(1.05);
+    transition: filter 0.6s;
+  }
+  @media (hover: hover) {
+    .work article:hover .screen {
+      filter: grayscale(0) sepia(0) contrast(1);
+    }
+  }
+  @media (hover: none) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .screen {
+        animation: in-color linear both;
+        animation-timeline: view();
+        animation-range: cover 15% cover 85%;
+      }
+    }
+  }
+  @keyframes in-color {
+    0%,
+    100% {
+      filter: grayscale(1) sepia(0.12) contrast(1.05);
+    }
+    28%,
+    72% {
+      filter: grayscale(0) sepia(0) contrast(1);
+    }
+  }
+  .calx .screen {
+    aspect-ratio: 5 / 4;
+    object-fit: cover;
+    object-position: left top;
+  }
+  /* Only the top of the answer: the rest is too small to read here */
+  .assistant .screen {
+    aspect-ratio: 2.3;
+    object-fit: cover;
+    object-position: center top;
+  }
+  .live {
+    width: min(100%, 27rem);
+  }
+  .live > p {
+    width: fit-content;
+    margin-top: 0.75rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 1rem;
+    background: rgb(15 18 20 / 0.72);
+    color: #fff;
+    font-size: 0.9375rem;
+  }
+
+  .process {
+    padding-block: var(--gap);
+  }
+  .process ol {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: clamp(3rem, 8vw, 7rem);
+    border-top: 1px solid var(--line);
+  }
+  .process li {
+    padding: 1.1rem 1.5rem 0 0;
+  }
+  .process li + li {
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--line);
+  }
+  .process li span {
+    color: var(--soft);
+  }
+  .process h3 {
+    margin: clamp(2rem, 6vw, 5.5rem) 0 0.8rem;
+    font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.85rem);
+  }
+  .process li p {
+    color: var(--soft);
+  }
+  .promise {
+    margin-top: clamp(4rem, 9vw, 8rem);
+    margin-left: auto;
+    width: 75%;
+  }
+
+  .about .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 0.5rem;
+    padding-block: var(--gap);
+  }
+  .bio {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3rem;
+    padding: clamp(1.5rem, 3vw, 2.75rem);
+    border-radius: 0.5rem;
+    background: var(--paper);
+  }
+  .bio h2 {
+    font-size: clamp(2.2rem, 1.4rem + 3vw, 4.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+  .bio p + p {
+    margin-top: 0.9em;
+  }
+  .about img {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 0.5rem;
+  }
+
+  .closing {
+    --shade: linear-gradient(90deg, rgb(14 12 11 / 0.35), rgb(14 12 11 / 0.6)),
+      linear-gradient(transparent 60%, rgb(14 12 11 / 0.7));
+    min-height: 100svh;
+    justify-content: space-between;
+    padding-top: clamp(5rem, 9vw, 7rem);
+  }
+  .closing .huge {
+    max-width: 11ch;
+  }
+  .talk {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    align-items: start;
+  }
+  .ask {
+    padding-block: 0.6rem clamp(3rem, 8vw, 6rem);
+  }
+  .ask p {
+    font-size: clamp(1.3rem, 1.1rem + 0.9vw, 1.85rem);
+    line-height: 1.22;
+    letter-spacing: -0.03em;
+    max-width: 30ch;
+  }
+  .form {
+    display: grid;
+    gap: 1.1rem;
+    margin-block: 2.25rem 1rem;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    border-radius: 0.5rem;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .form label span {
+    display: block;
+    font-size: 0.9375rem;
+    color: var(--soft);
+  }
+  .form input,
+  .form textarea {
+    display: block;
+    width: 100%;
+    margin-top: 0.2rem;
+    padding: 0.45rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    resize: vertical;
+  }
+  .form input:focus,
+  .form textarea:focus {
+    outline: none;
+    border-bottom-color: var(--ink);
+  }
+  .form .pill {
+    justify-self: start;
+    margin-top: 0.4rem;
+    border: 0;
+    background: var(--ink);
+    color: #fff;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .form .pill:hover {
+    background: #3b4346;
+  }
+  .form .pill:focus-visible {
+    outline-color: var(--ink);
+  }
+  .form .pill:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  .ask .form .status {
+    font-size: 1rem;
+    line-height: 1.4;
+    letter-spacing: 0;
+    max-width: none;
+  }
+  .status:empty,
+  .trap {
+    display: none;
+  }
+  .form.sent > :not(.status) {
+    display: none;
+  }
+  .ask .form.sent .status {
+    font-size: clamp(1.3rem, 1.1rem + 0.9vw, 1.85rem);
+    line-height: 1.22;
+    letter-spacing: -0.03em;
+  }
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-block: 1.2rem 6rem;
+    border-top: 1px solid rgb(255 255 255 / 0.35);
+    font-size: 1rem;
+  }
+  footer p + p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    max-width: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cards {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (max-width: 56rem) {
+    .chapters ol {
+      display: none;
+    }
+    .chapters {
+      background: none !important;
+      backdrop-filter: none;
+    }
+    .track {
+      height: 3px;
+      background: none;
+    }
+    .opening,
+    .statement,
+    .picker,
+    .work article,
+    .about .wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero {
+      --shade: linear-gradient(rgb(12 16 18 / 0.62) 30%, rgb(12 16 18 / 0.3) 62%, rgb(12 16 18 / 0.8));
+    }
+    .opening > * {
+      grid-column: 1;
+    }
+    .opening {
+      padding-top: 4.5rem;
+    }
+    .highlights {
+      grid-template-columns: minmax(0, 1fr);
+      border: 0;
+    }
+    .highlights div {
+      padding: 0.8rem 0;
+      border-top: 1px solid rgb(255 255 255 / 0.35);
+    }
+    .highlights dd {
+      margin-top: 0.2rem;
+    }
+    .cards,
+    .arrows,
+    .names {
+      grid-area: auto;
+    }
+    .names {
+      order: -1;
+      margin-bottom: 2rem;
+    }
+    .cards article {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 11rem 1fr;
+    }
+    .cards article div {
+      gap: 1rem;
+    }
+    .process ol {
+      grid-template-columns: minmax(0, 1fr);
+      border: 0;
+    }
+    .process li,
+    .process li + li {
+      display: grid;
+      grid-template-columns: 2.5rem 1fr;
+      padding: 1.1rem 0 1.6rem;
+      border: 0;
+      border-top: 1px solid var(--line);
+    }
+    .process h3 {
+      margin: 0 0 0.5rem;
+    }
+    .process li p {
+      grid-column: 2;
+    }
+    .promise {
+      width: auto;
+    }
+    .talk {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
