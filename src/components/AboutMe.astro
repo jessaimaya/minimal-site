@@ -7,7 +7,7 @@ import { skills as groups } from "../data/cv";
     <h2>.../About me...</h2>
     <div class="salute">
       <p>
-        Hi! I'm Jessaí Maya, a <strong>Frontend Engineer &amp; Architect</strong>
+        Hi! I'm Jessaí Maya, a <strong>Frontend &amp; AI Product Engineer</strong>
         with over <strong>14 years</strong> of experience building <strong
           >enterprise-scale UI systems</strong
         > for regulated industries, most recently fintech. I work at the level of
@@ -17,9 +17,14 @@ import { skills as groups } from "../data/cv";
         codebases grow.
       </p>
       <p>
-        Trained in <strong>art and animation</strong>. Currently building with <strong
-          >LLM APIs, agents and MCP</strong
-        >, alongside games and generative graphics.
+        Lately I build <strong>AI features end to end</strong>: a RAG assistant
+        on PostgreSQL and pgvector with an eval suite, LLM extraction pipelines
+        in TypeScript and Python, and internal tools that replace spreadsheets.
+        You can try them live on the <a class="inline" href="/blog">blog</a>.
+      </p>
+      <p>
+        Trained in <strong>art and animation</strong>, which still shows in the
+        games and generative graphics I build on the side.
       </p>
     </div>
   </div>
@@ -99,6 +104,9 @@ import { skills as groups } from "../data/cv";
     display: inline;
     color: var(--accent);
   }
+  .salute .inline {
+    color: var(--accent);
+  }
   .stack {
     display: flex;
     flex-direction: row;
@@ -135,7 +143,7 @@ import { skills as groups } from "../data/cv";
     align-items: center;
     justify-content: center;
   }
-  a {
+  .link a {
     --icon-size: var(--space-l-xl);
     position: relative;
     display: block;

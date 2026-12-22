@@ -4,7 +4,7 @@
 export const SITE_TITLE = "Jessaí Maya";
 // Keep under ~155 characters: search results and link previews truncate longer text.
 export const SITE_DESCRIPTION =
-  "Frontend Engineer & Architect with 14+ years building enterprise UI systems for regulated industries, most recently fintech.";
+  "Frontend & AI Product Engineer. 14+ years of enterprise UI for regulated industries, now building AI features end to end: RAG, evals, LLM pipelines.";
 export const SITE_EMAIL = "maya.jessai@gmail.com";
 // WhatsApp number for the client homepage: country code and digits only, such as
 // 5215512345678. While it's empty, the contact buttons open an email instead.

@@ -19,7 +19,7 @@ export type SkillGroup = {
 };
 
 export const summary =
-  "Frontend engineer with 14+ years building enterprise-scale UI systems for regulated industries, most recently fintech. I work at the level of architecture, performance, and the shared UI infrastructure product teams build on, such as component systems, build tooling and accessibility standards that hold up as codebases grow. Trained in art and animation. Currently building with LLM APIs, agents and MCP, alongside games and generative graphics.";
+  "Frontend and AI product engineer with 14+ years building enterprise-scale UI systems for regulated industries, most recently fintech. I work at the level of architecture, performance, and the shared UI infrastructure product teams build on, such as component systems, build tooling and accessibility standards that hold up as codebases grow. Trained in art and animation. Lately I build AI features end to end, from retrieval on PostgreSQL and pgvector with eval suites to LLM extraction pipelines in TypeScript and Python.";
 
 export const jobs: Job[] = [
   {
@@ -71,7 +71,7 @@ export const skills: SkillGroup[] = [
     id: "ai",
     title: "AI",
     feature: true,
-    items: ["LLM APIs", "agents & tool use", "MCP", "prompt engineering & evals", "local models", "Claude Code", "Cursor"],
+    items: ["LLM APIs", "agents & tool use", "MCP", "RAG", "evals", "Mastra", "local models", "Claude Code", "Cursor"],
   },
   {
     id: "graphics",
@@ -91,16 +91,16 @@ export const skills: SkillGroup[] = [
   {
     id: "backend",
     title: "Back-end",
-    items: ["Node", "NestJS", "Express", "GraphQL", "REST", "WebSockets", "Prisma", "MySQL", "MongoDB"],
+    items: ["Node", "Python", "NestJS", "Express", "GraphQL", "REST", "WebSockets", "Prisma", "PostgreSQL", "pgvector", "MySQL", "MongoDB", "SQLite"],
   },
   {
     id: "infra",
     title: "Infrastructure",
-    items: ["AWS", "GCP", "Docker", "Jenkins", "Nginx", "CI/CD"],
+    items: ["AWS (Lambda, DynamoDB, AppSync, Cognito)", "GCP", "Docker", "Railway", "Cloudflare", "Jenkins", "CI/CD"],
   },
 ];
 
 export const sideWork = [
-  "Games and generative graphics in Rust compiled to WebAssembly, including a complete 2048 game and wassily_poster, a Kandinsky-inspired poster generator. Also unfinished Snake and Connect Four prototypes and a first Godot experiment.",
-  "More recently, AI and systems work with LLM agents and tool definitions, MCP servers, prompt evaluation and locally hosted open-weight models, alongside Rust and WebAssembly frontend work (Yew, Sycamore, Leptos).",
+  "Games and generative graphics in Rust compiled to WebAssembly, such as wassily_poster, a Kandinsky-inspired poster generator.",
+  "Recent work with live demos on jessai.dev/blog: a RAG assistant on PostgreSQL and pgvector with an eval suite and cited answers; Recetario, a Python pipeline where an LLM reads cookbooks once for a SQLite WASM PWA; and an order dashboard for Calx on AWS Amplify, DynamoDB and Lambda.",
 ];
